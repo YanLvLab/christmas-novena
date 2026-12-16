@@ -3,641 +3,97 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1E162B">
+<meta name="theme-color" content="#091222">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="圣诞九日敬礼">
 <meta name="description" content="圣诞九日敬礼。按手机上的日期打开本日祈祷，逐段诵念，并点亮九日蜡烛。">
 <title>圣诞九日敬礼</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231E162B'/%3E%3Cpath d='M16 6c1.2 3.4 4.2 5.4 4.2 8.6a4.2 4.2 0 0 1-8.4 0C11.8 11.4 14.8 9.4 16 6z' fill='%23F0B429'/%3E%3Crect x='13' y='18' width='6' height='8' rx='1' fill='%23F4E3BC'/%3E%3C/svg>">
-<style>
-  :root {
-    --bg: #1E162B;
-    --bg-raised: #2A1E3D;
-    --gold: #D4AF37;
-    --ivory: #F5F0E6;
-    --dock: #1E162B;
-  }
-  * { box-sizing: border-box; }
-  [hidden] { display: none !important; }
-  html {
-    font-size: 18px;
-    -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
-    background: #1E162B;
-    font-family: "Songti SC", "STSong", "PMingLiU", "Source Han Serif SC", "Noto Serif CJK SC", "Songti TC", "SimSun", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", "WenQuanYi Micro Hei", "Droid Sans Fallback", serif;
-  }
-  html.large { font-size: 23px; }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    min-height: 100dvh;
-    color: var(--ivory);
-    background: var(--bg);
-    line-height: 1.8;
-  }
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      radial-gradient(80% 42% at 50% -8%, rgba(240, 208, 120, 0.2), transparent 58%),
-      linear-gradient(180deg, #7A2432 0%, #4A1520 40%, #2C1016 100%);
-    opacity: 0;
-    transition: opacity 0.9s ease;
-  }
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -2;
-    pointer-events: none;
-    background:
-      radial-gradient(70% 36% at 50% -6%, rgba(212, 175, 55, 0.16), transparent 62%),
-      linear-gradient(180deg, #2A1E3D 0%, #1E162B 48%, #140F1E 100%);
-  }
-  body.christmas {
-    --gold: #F0D78C;
-    --ivory: #FFF8EE;
-    --bg: #3A1218;
-    --dock: #2C1016;
-  }
-  body.christmas::before { opacity: 1; }
-  body.modal-open { overflow: hidden; }
-  button, input { font-family: inherit; }
-  button {
-    -webkit-tap-highlight-color: transparent;
-    touch-action: manipulation;
-  }
-  button:focus { outline: none; }
-  button:focus-visible, .passage:focus-visible {
-    outline: 2px solid var(--gold);
-    outline-offset: 2px;
-  }
-  ::selection { background: rgba(212, 175, 55, 0.35); }
-
-  .app {
-    width: min(720px, 100%);
-    margin: 0 auto;
-    padding: calc(14px + env(safe-area-inset-top)) 16px calc(188px + env(safe-area-inset-bottom));
-  }
-  .mast-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .cross {
-    display: block;
-    margin: 2px auto 6px;
-    color: var(--gold);
-  }
-  .year {
-    margin: 0;
-    color: var(--gold);
-    letter-spacing: 0.28em;
-    font-size: 13px;
-    line-height: 1.4;
-  }
-  h1 {
-    margin: 2px 0 0;
-    text-align: center;
-    font-size: 1.72rem;
-    font-weight: 600;
-    letter-spacing: 0.28em;
-    text-indent: 0.28em;
-    line-height: 1.35;
-  }
-  .ornament {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    width: 8.5rem;
-    margin: 0.15rem auto 0.85rem;
-  }
-  .ornament::before, .ornament::after {
-    content: "";
-    height: 1px;
-    flex: 1;
-    background: linear-gradient(90deg, transparent, var(--gold));
-  }
-  .ornament::after { background: linear-gradient(90deg, var(--gold), transparent); }
-  .ornament i {
-    width: 6px;
-    height: 6px;
-    background: var(--gold);
-    transform: rotate(45deg);
-  }
-  .font-switch, .segment {
-    display: grid;
-    background: rgba(245, 240, 230, 0.06);
-    border: 1px solid rgba(212, 175, 55, 0.28);
-    padding: 3px;
-  }
-  .font-switch {
-    grid-template-columns: 1fr 1fr;
-    border-radius: 999px;
-    flex: 0 0 auto;
-  }
-  .font-switch button, .segment button {
-    appearance: none;
-    border: 0;
-    background: transparent;
-    color: rgba(245, 240, 230, 0.72);
-    cursor: pointer;
-  }
-  .font-switch button {
-    min-height: 36px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 13px;
-    letter-spacing: 0.06em;
-    color: rgba(245, 240, 230, 0.78);
-  }
-  .segment {
-    grid-template-columns: 1fr 1fr;
-    border-radius: 14px;
-    gap: 3px;
-  }
-  .segment button {
-    min-height: 52px;
-    border-radius: 11px;
-    padding: 7px 6px 6px;
-    color: rgba(245, 240, 230, 0.74);
-  }
-  .font-switch button[aria-checked="true"],
-  .segment button[aria-checked="true"] {
-    background: rgba(212, 175, 55, 0.16);
-    color: var(--ivory);
-    box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.55);
-  }
-  .seg-title {
-    display: block;
-    font-size: 15px;
-    letter-spacing: 0.08em;
-    line-height: 1.35;
-  }
-  .seg-sub {
-    display: block;
-    margin-top: 2px;
-    font-size: 11px;
-    letter-spacing: 0;
-    line-height: 1.35;
-    opacity: 0.8;
-  }
-  .banner {
-    margin: 12px 0 0;
-    padding: 10px 12px;
-    border: 1px solid rgba(212, 175, 55, 0.38);
-    background: rgba(212, 175, 55, 0.1);
-    border-radius: 12px;
-    text-align: center;
-    font-size: 15px;
-    line-height: 1.7;
-  }
-  .candelabrum { margin-top: 18px; }
-  .candles {
-    display: grid;
-    grid-template-columns: repeat(9, minmax(0, 1fr));
-    gap: 2px;
-  }
-  .candle {
-    appearance: none;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    padding: 4px 0 6px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1px;
-    cursor: pointer;
-    border-radius: 12px;
-    min-width: 0;
-  }
-  .candle.is-current { background: rgba(212, 175, 55, 0.12); }
-  .candle svg { width: 30px; height: 54px; display: block; }
-  .candle .flame { opacity: 0; transform-box: fill-box; transform-origin: 50% 88%; }
-  .candle.is-lit .flame {
-    opacity: 1;
-    animation: flicker 1.9s ease-in-out infinite;
-  }
-  .candle .flame-outer { fill: #F0B429; }
-  .candle .flame-inner { fill: #FFF6D8; }
-  .candle .glow { fill: rgba(255, 196, 80, 0.38); }
-  .candle .wick { stroke: #E4D3B0; stroke-width: 1.1; }
-  .candle .wax { fill: #3C3150; }
-  .candle .wax-top { fill: #4A3E62; }
-  .candle .dish { fill: #8A7040; }
-  .candle.is-lit .wax { fill: #F4E3BC; }
-  .candle.is-lit .wax-top { fill: #FFF8EA; }
-  .candle.is-lit .wick { stroke: #5A4630; }
-  .candle.is-lit .dish { fill: #D4AF37; }
-  .candle.is-lit svg { filter: drop-shadow(0 0 3px rgba(240, 186, 70, 0.45)); }
-  body.christmas .candle .wax { fill: #5C3036; }
-  body.christmas .candle .wax-top { fill: #6A3A40; }
-  body.christmas .candle.is-lit .dish { fill: #F0D78C; }
-  .c-num {
-    font-size: 12px;
-    line-height: 1.2;
-    color: rgba(245, 240, 230, 0.84);
-  }
-  .candle.is-current .c-num { color: var(--gold); }
-  .c-date {
-    font-size: 11px;
-    line-height: 1.2;
-    color: rgba(245, 240, 230, 0.55);
-    font-variant-numeric: tabular-nums;
-  }
-  .candle.is-today .c-date { color: var(--gold); font-weight: 600; }
-  .candle-tools {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0;
-    margin-top: 4px;
-  }
-  .candle-hint {
-    margin: 0;
-    text-align: center;
-    font-size: 13px;
-    letter-spacing: 0.08em;
-    color: rgba(245, 240, 230, 0.72);
-    line-height: 1.6;
-  }
-  .linkish {
-    appearance: none;
-    background: none;
-    border: 0;
-    color: var(--gold);
-    font-size: 14px;
-    letter-spacing: 0.08em;
-    line-height: 1.4;
-    padding: 6px 10px;
-    min-height: 40px;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    text-decoration-thickness: 1px;
-    cursor: pointer;
-  }
-  @keyframes flicker {
-    0%, 100% { transform: translateY(0) scale(1); }
-    50% { transform: translateY(-0.7px) scale(0.95, 1.06); }
-  }
-
-  .reading {
-    --ink: #F5F0E6;
-    --mark: #D4AF37;
-    --soft: rgba(245, 240, 230, 0.8);
-    margin-top: 16px;
-    padding: 1.05rem 1rem 1.2rem;
-    border-radius: 18px;
-    border: 1px solid rgba(212, 175, 55, 0.24);
-    background: rgba(42, 30, 61, 0.62);
-    color: var(--ink);
-    scroll-margin-top: 12px;
-    transition: background 0.9s ease, color 0.9s ease, border-color 0.9s ease;
-  }
-  body.christmas .reading {
-    --ink: #2C1418;
-    --mark: #8C2F3B;
-    --soft: rgba(44, 20, 24, 0.78);
-    background: linear-gradient(180deg, #FFF9F1 0%, #F6E7C9 100%);
-    border-color: rgba(140, 47, 59, 0.22);
-    box-shadow: 0 18px 40px rgba(40, 8, 14, 0.18);
-  }
-  .kicker {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 8px;
-    color: var(--mark);
-    font-size: 0.92rem;
-    letter-spacing: 0.12em;
-    line-height: 1.5;
-  }
-  .kicker .when {
-    letter-spacing: 0.02em;
-    font-size: 0.84rem;
-    white-space: nowrap;
-  }
-  .section-label {
-    margin: 1.05rem 0 0.15rem;
-    color: var(--mark);
-    font-size: 0.92rem;
-    letter-spacing: 0.18em;
-    line-height: 1.6;
-  }
-  .passage {
-    margin: 0;
-    padding: 0.28rem 0.15rem;
-    border-radius: 10px;
-    line-height: 1.8;
-    white-space: pre-wrap;
-    overflow-wrap: break-word;
-    cursor: pointer;
-  }
-  .passage.title {
-    margin-top: 0.35rem;
-    text-align: center;
-    font-size: 1.22rem;
-    line-height: 1.55;
-    letter-spacing: 0.04em;
-  }
-  .nowrap { white-space: nowrap; }
-  .passage.title .nowrap { color: var(--mark); letter-spacing: 0; }
-  .passage.scripture {
-    text-align: center;
-    color: var(--mark);
-    letter-spacing: 0.06em;
-    margin-bottom: 0.2rem;
-  }
-  .passage.leader { margin-top: 0.8rem; }
-  .passage.response {
-    color: var(--soft);
-    padding-left: 0.75rem;
-  }
-  .passage.assembly {
-    margin-top: 1.05rem;
-    text-align: center;
-    letter-spacing: 0.03em;
-  }
-  .passage .who {
-    color: var(--mark);
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    margin-right: 0.2em;
-  }
-  .passage.is-current {
-    background: rgba(212, 175, 55, 0.16);
-    box-shadow: inset 3px 0 0 var(--mark);
-  }
-  body.christmas .passage.is-current {
-    background: rgba(140, 47, 59, 0.08);
-    box-shadow: inset 3px 0 0 #8C2F3B;
-  }
-  .complete-note {
-    margin: 0 0 0.6rem;
-    text-align: center;
-    color: var(--mark);
-    letter-spacing: 0.08em;
-    font-size: 0.95rem;
-  }
-  .drawer-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    width: 100%;
-    margin-top: 0.7rem;
-    min-height: 48px;
-    padding: 8px 12px;
-    border-radius: 12px;
-    border: 1px dashed rgba(212, 175, 55, 0.5);
-    background: transparent;
-    color: var(--mark);
-    font-size: 0.92rem;
-    letter-spacing: 0.04em;
-    line-height: 1.45;
-    cursor: pointer;
-  }
-  body.christmas .drawer-toggle { border-color: rgba(140, 47, 59, 0.4); }
-  .drawer-toggle .chev { transition: transform 0.25s ease; flex: 0 0 auto; }
-  .drawer-toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
-  .drawer {
-    margin-top: 10px;
-    padding: 2px 14px 14px;
-    border-radius: 14px;
-    border: 1px solid rgba(212, 175, 55, 0.35);
-    background: rgba(18, 12, 28, 0.35);
-  }
-  body.christmas .reading .drawer {
-    background: rgba(255, 252, 246, 0.55);
-    border-color: rgba(140, 47, 59, 0.22);
-  }
-  .drawer h3 {
-    margin: 0.85rem 0 0.15rem;
-    font-size: 1rem;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    color: var(--mark);
-    line-height: 1.5;
-  }
-  .drawer .prayer-text { margin: 0; line-height: 1.8; }
-  .drawer .note {
-    margin: 0.85rem 0 0;
-    font-size: 0.82rem;
-    line-height: 1.7;
-    color: var(--soft);
-  }
-  .btn-ghost {
-    appearance: none;
-    display: block;
-    width: 100%;
-    margin-top: 16px;
-    min-height: 48px;
-    border-radius: 999px;
-    border: 1px solid rgba(212, 175, 55, 0.45);
-    background: transparent;
-    color: var(--mark);
-    font-size: 16px;
-    letter-spacing: 0.06em;
-    cursor: pointer;
-  }
-  body.christmas .reading .btn-ghost { border-color: rgba(140, 47, 59, 0.35); }
-
-  .dock {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 20;
-    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-    background: var(--dock);
-    box-shadow: 0 -18px 28px var(--dock);
-  }
-  .dock-inner {
-    width: min(720px, 100%);
-    margin: 0 auto;
-    display: grid;
-    gap: 8px;
-  }
-  .btn {
-    appearance: none;
-    width: 100%;
-    min-height: 48px;
-    border-radius: 999px;
-    border: 1px solid rgba(212, 175, 55, 0.45);
-    background: transparent;
-    color: var(--ivory);
-    font-size: 15px;
-    letter-spacing: 0.04em;
-    line-height: 1.35;
-    padding: 8px 14px;
-    cursor: pointer;
-  }
-  .btn-next {
-    min-height: 52px;
-    background: var(--gold);
-    color: #1E162B;
-    border-color: var(--gold);
-    font-weight: 600;
-    font-size: 17px;
-  }
-  body.christmas .btn-next { color: #3A1218; }
-  .btn-light[disabled] {
-    opacity: 1;
-    cursor: default;
-    color: var(--gold);
-    background: rgba(212, 175, 55, 0.12);
-  }
-  .undo {
-    appearance: none;
-    justify-self: center;
-    background: none;
-    border: 0;
-    color: rgba(245, 240, 230, 0.7);
-    font-size: 13px;
-    letter-spacing: 0.08em;
-    padding: 2px 8px 0;
-    min-height: 32px;
-    cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 40;
-    background: rgba(12, 8, 18, 0.84);
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    padding: 12px;
-  }
-  .sheet {
-    width: min(440px, 100%);
-    max-height: calc(100dvh - 20px);
-    overflow: auto;
-    background: #241830;
-    color: #F5F0E6;
-    border: 1px solid rgba(212, 175, 55, 0.42);
-    border-radius: 18px;
-    padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
-  }
-  .sheet h2 {
-    margin: 0 0 4px;
-    text-align: center;
-    font-size: 18px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    line-height: 1.45;
-    color: #F0D78C;
-  }
-  .sheet-hint {
-    margin: 0 0 10px;
-    text-align: center;
-    font-size: 13px;
-    line-height: 1.6;
-    color: rgba(245, 240, 230, 0.75);
-  }
-  .card-img {
-    display: block;
-    width: 100%;
-    height: auto;
-    border-radius: 8px;
-    background: #1E162B;
-    -webkit-touch-callout: default;
-    -webkit-user-select: auto;
-    user-select: auto;
-  }
-  .sheet-actions {
-    display: grid;
-    gap: 8px;
-    margin-top: 12px;
-  }
-  .sheet .btn-ghost {
-    color: #F0D78C;
-    border-color: rgba(212, 175, 55, 0.45);
-    margin-top: 0;
-  }
-  noscript {
-    display: block;
-    width: min(720px, 100%);
-    margin: 24px auto;
-    padding: 0 16px;
-    line-height: 1.8;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .candle.is-lit .flame,
-    body::before,
-    .reading,
-    .drawer-toggle .chev {
-      animation: none !important;
-      transition: none !important;
-    }
-  }
-</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23091222'/%3E%3Cpath d='M16 6c1.2 3.4 4.2 5.4 4.2 8.6a4.2 4.2 0 0 1-8.4 0C11.8 11.4 14.8 9.4 16 6z' fill='%23F0B429'/%3E%3Crect x='13' y='18' width='6' height='8' rx='1' fill='%23F4E3BC'/%3E%3C/svg>">
+<link rel="preload" href="assets/serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="novena.css">
 </head>
 <body>
 <div class="app">
   <header class="mast">
-    <svg class="cross" viewBox="0 0 24 32" width="16" height="22" aria-hidden="true">
-      <path d="M12 2.5v27M4.5 9.5h15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
-    </svg>
-    <div class="mast-row">
-      <p class="year" id="yearLine"></p>
-      <div class="font-switch" role="radiogroup" aria-label="字号">
-        <button type="button" id="fontStd" role="radio" aria-checked="true">标准</button>
-        <button type="button" id="fontLg" role="radio" aria-checked="false">大字号</button>
+    <img class="painting" id="painting" alt="白冷之星下，圣母玛利亚与圣若瑟俯望马槽中的小耶稣" src="assets/nativity.webp" fetchpriority="high">
+    <div class="toolbar">
+      <div class="brand">
+        <svg viewBox="0 0 48 52" aria-hidden="true" fill="none" stroke="currentColor">
+          <circle cx="24" cy="22" r="14" opacity=".65" stroke-width=".8"/>
+          <path d="M24 0L26 19 46 22 26 24 24 51 22 24 2 22 22 19Z" fill="currentColor" stroke="none"/>
+          <path d="M10 8l28 28m0-28L10 36M16 3l16 38M5 14l38 16M32 3L16 41m27-27L5 30" stroke-width=".8"/>
+          <circle cx="24" cy="22" r="3.5" fill="#ffefc5"/>
+        </svg>
+        将临期<span id="yearLine"></span>
+      </div>
+      <nav aria-label="祈祷工具">
+        <button id="music" aria-label="播放圣乐" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M9 18V5l12-3v13M9 9l12-3"/><ellipse cx="6" cy="18.5" rx="3" ry="2.5"/><ellipse cx="18" cy="15.5" rx="3" ry="2.5"/></svg>
+          <span>圣乐</span>
+        </button>
+        <button id="fontToggle" aria-label="切换大字号" aria-pressed="false"><b>A<small>a</small></b><span>字号</span></button>
+        <button id="cardBtnTop">
+          <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 6 10 7 10-7M2 18l7-7m6 0 7 7"/></svg>
+          纪念卡
+        </button>
+      </nav>
+    </div>
+    <div class="copy wrap">
+      <div class="eyebrow" lang="en">Christmas Novena</div>
+      <h1>圣诞九日敬礼</h1>
+      <p class="verse">主基督，请快来，带给我们真正的幸福和平安。</p>
+      <div class="actions">
+        <button class="gold" id="begin">
+          <svg viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 2 4v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2v15"/></svg>
+          <span>开始祈祷</span>
+          <svg viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>
+        </button>
+        <p id="banner" role="status"></p>
       </div>
     </div>
-    <h1>圣诞九日敬礼</h1>
-    <div class="ornament" aria-hidden="true"><i></i></div>
-    <div class="segment" role="radiogroup" aria-label="日期模式">
-      <button type="button" id="modeStandard" role="radio" aria-checked="true">
-        <span class="seg-title">标准模式</span>
-        <span class="seg-sub">12月17日 – 12月25日</span>
-      </button>
-      <button type="button" id="modeEve" role="radio" aria-checked="false">
-        <span class="seg-title">平安夜模式</span>
-        <span class="seg-sub">12月16日 – 12月24日</span>
-      </button>
-    </div>
-    <p id="banner" class="banner" hidden role="status"></p>
   </header>
 
-  <section class="candelabrum" aria-label="九日蜡烛">
-    <div id="candles" class="candles"></div>
+  <section class="candelabrum wrap" aria-label="九日蜡烛">
     <div class="candle-tools">
-      <p id="candleHint" class="candle-hint">点选烛火，阅读该日</p>
-      <button type="button" class="linkish" id="cardBtnTop">生成今年纪念卡</button>
+      <h2>九日烛光</h2>
+      <p id="candleHint" role="status"></p>
+      <details class="schedule">
+        <summary>
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4"/></svg>
+          <span id="modeName"></span><span id="range"></span>
+          <svg class="chev" viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></svg>
+        </summary>
+        <div class="menu" role="group" aria-label="日期模式">
+          <button id="modeStandard" aria-pressed="true">标准模式<small>12月17日 – 12月25日</small></button>
+          <button id="modeEve" aria-pressed="false">平安夜模式<small>12月16日 – 12月24日</small></button>
+        </div>
+      </details>
     </div>
+    <div id="candles" class="candles"></div>
   </section>
-
-  <main id="reading" class="reading"></main>
+  <div class="divider wrap" aria-hidden="true"><i>✦</i></div>
+  <main id="reading" class="reading" tabindex="-1"></main>
 </div>
 
-<div class="dock">
+<div class="dock" hidden>
   <div class="dock-inner">
-    <button type="button" class="btn btn-light" id="lightBtn">点亮今日蜡烛 / 完成今日祈祷</button>
-    <button type="button" class="undo" id="undoBtn" hidden>撤销此日</button>
-    <button type="button" class="btn btn-next" id="nextBtn">下一段</button>
+    <button id="back" aria-label="返回九日烛光"><svg viewBox="0 0 24 24"><path d="M4 5h16M6 14l6-6 6 6M12 8v13"/></svg></button>
+    <button id="readFont" aria-label="切换大字号" aria-pressed="false"><b>A<small>a</small></b></button>
+    <button class="btn btn-next" id="nextBtn">下一段</button>
+    <button class="btn gold" id="lightBtn">点亮蜡烛</button>
+    <button id="undoBtn" hidden>撤销</button>
   </div>
 </div>
 
 <div id="overlay" class="overlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <h2 id="sheetTitle">今年纪念卡</h2>
-    <p class="sheet-hint">长按图片，即可保存到相册。</p>
+    <p class="sheet-hint">可下载图片，或长按保存到相册。</p>
     <img id="cardImg" class="card-img" alt="" width="1080" height="1440">
     <div class="sheet-actions">
-      <button type="button" class="btn btn-next" id="saveBtn">保存图片</button>
-      <button type="button" class="btn btn-light" id="shareBtn" hidden>分享</button>
+      <button type="button" class="btn gold" id="saveBtn">保存图片</button>
+      <button type="button" class="btn gold" id="shareBtn" hidden>分享</button>
       <button type="button" class="btn btn-ghost" id="closeBtn">关闭</button>
     </div>
   </div>
@@ -649,7 +105,6 @@
 <script>
 const DAYS = [{"label":"第一日","head":["默西亚——上主的智慧  （箴8：22-31）"],"intro":"默西亚、即基督，是至高天主的智慧，是发自天主的圣言，天主第二位，天主借着祂创造了万有。礼仪让我们直接称呼祂“智慧啊！”（O Sapientia）。","prayerHeading":"祈祷文：","lines":["领：主基督，你是至高天主之子，却甘愿屈尊就卑，下降人间，解救人类的苦难。","答：主基督，请快来，带给我们真正的幸福和平安。","领：主，你是智慧之源，通达一切，也能治理一切。","答：主基督，请快来，带给我们真正有益的知识，而能善为利用。","领：主，你是天国的钥匙，为人类开启天国之门，为囚犯打开监牢。","答：主基督，请快来，给我们带来真正的自由与平安。","领：主，你是东方升起的旭日，驱除人间黑暗，给我人带来温暖。","答：主基督，请快来，给世界带来真理之光，照亮人生应走之路。","领：主，你是“厄玛努尔”，甘愿与卑微的人为伴，同居共处。","答：主基督，请快来，给孤苦的人们带来所需要的慰藉。","领：主，你是和平的君王，是使万民合一与团结的角石。","答：主基督，请快来，给分裂的民族、破碎的家庭带来统一与和谐。","领：请大家祈祷：主基督，至高天主的智慧，你创造了美妙的万物，刚强柔和地治理一切，使万有井然有序，由于人类的愚蠢无知，常予以破坏。求你来教导我们明智的道路，指示我们如何善用你所供给我们的一切事物。你和圣父及圣神是唯一天主，永生永王。","答：阿们！","众：天主经、圣母经、圣三光荣颂各一遍"]},{"label":"第二日 ","head":["默西亚——选民的牧者","（米7：14-20）"],"intro":"旧约时代，上主领导以色列脱离在埃及的奴役生活，获得自由，在旷野里时时照顾他们，带领他们有如牧人带领羊群，而被称为选民的领袖、牧者（参咏22首）。教会要我们呼求上主（O Adonai），他在今天仍领导我们、照顾我们──新选民，作我们的牧者。","prayerHeading":"祈祷文","lines":["领：主基督，你是至高天主之子，却甘愿屈尊就卑，下降人间，解救人类的苦难。","答：主基督，请快来，带给我们真正的幸福和平安。","领：主，你是智慧之源，通达一切，也能治理一切。","答：主基督，请快来，带给我们真正有益的知识，而能善为利用。","领：主，你是天国的钥匙，为人类开启天国之门，为囚犯打开监牢。","答：主基督，请快来，给我们带来真正的自由与平安。","领：主，你是东方升起的旭日，驱除人间黑暗，给我人带来温暖。","答：主基督，请快来，给世界带来真理之光，照亮人生应走之路。","领：主，你是“厄玛努尔”，甘愿与卑微的人为伴，同居共处。","答：主基督，请快来，给孤苦的人们带来所需要的慰藉。","领：主，你是和平的君王，是使万民合一与团结的角石。","答：主基督，请快来，给分裂的民族、破碎的家庭带来统一与和谐。","领：请大家祈祷：全能的上主，以色列家的统治者、选民的牧者，你以大能的手领导他们摆脱外族的奴役和压迫，经过荒野、奔向福地，安度自由的生活。我们透过洗礼成为你牧场的羊群，你派遣你的圣子，作我们的善牧，领导我们奔向永生的牧场、天乡。我们感谢你、赞美你，更求你施展大能，借你的圣子基督，召唤在这世界上许多迷途的羊群，使他们能听从善牧的呼声，进入他的羊栈、教会大家庭，共度信、望、爱的生活。期能日后同进天国，共享永福。以上所求是靠我们的主基督。","答：阿们！","众：天主经、圣母经、圣三光荣颂各一遍"]},{"label":"第三日","head":["默西亚——叶瑟的根苗","（依11：1-10）"],"intro":"旧约中先知预言（依11：1），人民所期待的默西亚将出自叶瑟之家，称之为叶瑟之根。叶瑟是达味之父，意指默西亚出自达味的后裔，日后在耶稣传道时，就有人称呼他为达味之子。达味王国是以色列历史中最强盛的世代。以后时期的人民常寄望一个强有力的君王重建像达味时代的王国，尤其在国土被罗马帝国占领时期，这种渴望尤为殷切。耶稣的降来，人民把这种渴望寄托在他身上。一如以色列渴望默西亚的拯救，礼仪也要我们呼求此叶瑟之根（O radix Jesse），达味之子，来解救我们，使我们获得身心的真正自由，能实践信仰，侍奉唯一真主。","prayerHeading":"祈祷文","lines":["领：主基督，你是至高天主之子，却甘愿屈尊就卑，下降人间，解救人类的苦难。","答：主基督，请快来，带给我们真正的幸福和平安。","领：主，你是智慧之源，通达一切，也能治理一切。","答：主基督，请快来，带给我们真正有益的知识，而能善为利用。","领：主，你是天国的钥匙，为人类开启天国之门，为囚犯打开监牢。","答：主基督，请快来，给我们带来真正的自由与平安。","领：主，你是东方升起的旭日，驱除人间黑暗，给我人带来温暖。","答：主基督，请快来，给世界带来真理之光，照亮人生应走之路。","领：主，你是“厄玛努尔”，甘愿与卑微的人为伴，同居共处。","答：主基督，请快来，给孤苦的人们带来所需要的慰藉。","领：主，你是和平的君王，是使万民合一与团结的角石。","答：主基督，请快来，给分裂的民族、破碎的家庭带来统一与和谐。","领：请大家祈祷：主基督，达味之子，以色列、选民所期待的救主，在你所选定的时期，诞生在白冷城。但是有许多人不接受你。你来到了自己的地方，自己的人却不承认你。只有你特选的门徒，接受你、跟随你，把你的福音带给其他民族，使成为天主的新选民。我们感谢你、赞美你，但今天的世界上仍有无数的人未曾接受你的福，求你降来，召唤更多的使徒，能到处广传你的音，接受你为万民唯一的救主。你同圣父及圣是唯一的天主。","答：阿们！","众：天主经、圣母经、圣三光荣颂各一遍"]},{"label":"第四日 ","head":["默西亚——达味的钥匙","（依22：1-23）"],"intro":"依撒意亚先知预言（22：22），天主将把达味的钥匙交给他特选的一位仆人（国王），新约中指出这位掌握达味的钥匙者即是基督（参阅默1：18；3：17）。掌握钥匙象征握有大权能。耶稣曾把天国的钥匙交托给伯铎（玛16：19）。 教会在礼仪中直呼默西亚/降来的救主为“达味的钥匙”（O Clavis David），说明耶稣是拥有大权能的国王，来到世界上要建立一个强大的王国，但不是世俗的，而是属神的王国，他的教会。","prayerHeading":"祈祷文","lines":["领：主基督，你是至高天主之子，却甘愿屈尊就卑，下降人间，解救人类的苦难。","答：主基督，请快来，带给我们真正的幸福和平安。","领：主，你是智慧之源，通达一切，也能治理一切。","答：主基督，请快来，带给我们真正有益的知识，而能善为利用。","领：主，你是天国的钥匙，为人类开启天国之门，为囚犯打开监牢。","答：主基督，请快来，给我们带来真正的自由与平安。","领：主，你是东方升起的旭日，驱除人间黑暗，给我人带来温暖。","答：主基督，请快来，给世界带来真理之光，照亮人生应走之路。","领：主，你是“厄玛努尔”，甘愿与卑微的人为伴，同居共处。","答：主基督，请快来，给孤苦的人们带来所需要的慰藉。","领：主，你是和平的君王，是使万民合一与团结的角石。","答：主基督，请快来，给分裂的民族、破碎的家庭带来统一与和谐。","领：请大家祈祷：  主基督，你降来人世，拯救万民，借着十字架、永生的钥匙，给人类开启了天国之门。我们感谢你、赞美你；人类之中还有许多人坐在金钱、名利、虚荣、迷信、酒醉金迷的牢狱中，求你以你大能的钥匙，打开他们牢狱之门，领导他们迈向永生的天国。你和圣父及圣神是唯一天主，永生永王。阿们。","众：天主经、圣母经、圣三光荣颂各一遍"]},{"label":"第五日 ","head":["默西亚——升起的旭日","（路1：68-79 ）"],"intro":"称默西亚为旭日，源自路加福音（1：78）：“旭日由高天Oriens ex alto向我们照耀”，是依撒意亚先知的预言（9：1）的应验：“在黑暗中行走的百姓看到了一道皓光，光辉射在那寄居在漆黑之地的人们身上”。默西亚是天父的光辉，把真光带到黑暗的世界上。教会礼仪让我们称呼他“升起的旭日”( O Oriens)。他来到世界上，驱逐黑暗，光耀人间 。","prayerHeading":"祈祷文","lines":["领：主基督，你是至高天主之子，却甘愿屈尊就卑，下降人间，解救人类的苦难。","答：主基督，请快来，带给我们真正的幸福和平安。","领：主，你是智慧之源，通达一切，也能治理一切。","答：主基督，请快来，带给我们真正有益的知识，而能善为利用。","领：主，你是天国的钥匙，为人类开启天国之门，为囚犯打开监牢。","答：主基督，请快来，给我们带来真正的自由与平安。","领：主，你是东方升起的旭日，驱除人间黑暗，给我人带来温暖。","答：主基督，请快来，给世界带来真理之光，照亮人生应走之路。","领：主，你是“厄玛努尔”，甘愿与卑微的人为伴，同居共处。","答：主基督，请快来，给孤苦的人们带来所需要的慰藉。","领：主，你是和平的君王，是使万民合一与团结的角石。","答：主基督，请快来，给分裂的民族、破碎的家庭带来统一与和谐。","领：请大家祈祷：主耶稣基督，你是由东方升起的旭日，给我人带来光明和温暖，我们感谢你、赞美你；求你乃驱逐我们社会间的黑暗，暖化人间冰冷的心肠。你也是正义的太阳，求你施展大能在人间彰显你的真理，伸张你的正义，使世人都能以诚信交往，按公平相处，使人人都享有安和乐利的生活。求你俯听我们的呼求，你和圣父及圣神是唯一天主，永生永王。","众：阿们！","众：天主经、圣母经、圣三光荣颂各一遍"]},{"label":"第六日 ","head":["默西亚——万民的君王","（依32：1-8）"],"intro":"旧约中尤其圣咏中常称呼天主为王，“上主为王，统治万邦”，世界上其他国王仅是天主的代表。旧约中已经有预言，默西亚将称为万民之王（创49：10）。米该亚先知预言（5：1-3），以色列的国王将生自白冷。当耶稣诞生时有外邦的贤士（国王）前来朝拜，已显示基督的王权将普及万邦。但他的国不是世俗的国（若18：36），他的王权也不局限于一个地区。他的名号将称为“万王之王，万主之主”（默19：36）。","prayerHeading":"祈祷文","lines":["领：主基督，你是至高天主之子，却甘愿屈尊就卑，下降人间，解救人类的苦难。","答：主基督，请快来，带给我们真正的幸福和平安。","领：主，你是智慧之源，通达一切，也能治理一切。","答：主基督，请快来，带给我们真正有益的知识，而能善为利用。","领：主，你是天国的钥匙，为人类开启天国之门，为囚犯打开监牢。","答：主基督，请快来，给我们带来真正的自由与平安。","领：主，你是东方升起的旭日，驱除人间黑暗，给我人带来温暖。","答：主基督，请快来，给世界带来真理之光，照亮人生应走之路。","领：主，你是“厄玛努尔”，甘愿与卑微的人为伴，同居共处。","答：主基督，请快来，给孤苦的人们带来所需要的慰藉。","领：主，你是和平的君王，是使万民合一与团结的角石。","答：主基督，请快来，给分裂的民族、破碎的家庭带来统一与和谐。","领：请大家祈祷：主耶稣基督，旧约预言的默西亚，诞生白冷，蒙圣神傅油，赐以王位；以十字架的牺牲，解救人类摆脱邪恶权势，建立真理与生命的神国，正义、仁爱与和平的神国──你的圣教会，使世人都在你的国内享有自由和幸福的生活；我们感谢你、赞美你；现在世界上，黑暗的势力、虚伪的迷信，仍控制着许多人的心灵，求你快来解救，使你的神国快速扩展，人人都承认你为万王之王，万主之主。你是天主，永生永王。 ","答：阿们！","众：天主经、圣母经、圣三光荣颂各一遍"]},{"label":"第七日 ","head":["默西亚——厄玛努尔","（依7：1-16）"],"intro":"依照旧约先知的预言，默西亚的名字，将称为“厄玛努尔”（依7：14,8：8、9、10），意思是“天主与我们同在”。耶稣的诞生应验了此预言（玛1：22-23；路2：6-11）。这降生的默西亚并非普通的人，而是天主自己的儿子（迦4：4），来到世界上，与我们同居共处，是要把我们由奴役中解救出来，使我们成为天主的儿女。","prayerHeading":"祈祷文","lines":["领：主基督，你是至高天主之子，却甘愿屈尊就卑，下降人间，解救人类的苦难。","答：主基督，请快来，带给我们真正的幸福和平安。","领：主，你是智慧之源，通达一切，也能治理一切。","答：主基督，请快来，带给我们真正有益的知识，而能善为利用。","领：主，你是天国的钥匙，为人类开启天国之门，为囚犯打开监牢。","答：主基督，请快来，给我们带来真正的自由与平安。","领：主，你是东方升起的旭日，驱除人间黑暗，给我人带来温暖。","答：主基督，请快来，给世界带来真理之光，照亮人生应走之路。","领：主，你是“厄玛努尔”，甘愿与卑微的人为伴，同居共处。","答：主基督，请快来，给孤苦的人们带来所需要的慰藉。","领：主，你是和平的君王，是使万民合一与团结的角石。","答：主基督，请快来，给分裂的民族、破碎的家庭带来统一与和谐。","领：请大家祈祷：主耶稣，先知预言的、选民期盼的默西亚，你终于诞生在一个小镇、白冷，脱去了至高天主的威严，有如一个弱小的婴儿出现人间，免除了我们人性的惧怕，使我们能与你容易接近，并伴随我们走人生之路。我们感谢你、赞美你。求你再度显示在我们的圣堂中、在我们的团体中，在我们的家庭中，使人人都接近你、敬爱你，如同牧羊人及东方贤士朝拜你，承认你是万民的救主、天地间唯一的主宰。你是天主之子，永生永王。","答：阿们！","众：天主经、圣母经、圣三光荣颂各一遍"]},{"label":"第八日 ","head":["默西亚——和平的圣王","（依9：1-6）"],"intro":"默西亚是世界之光、是和平之王，给人带来温暖、带来平安。这也是依撒意亚先知的预言（9：5-6），这预言应验在耶稣基督身上（参玛4：15，路2：22，若1：4、7、9）。耶稣诞生的夜晚（12月24日），我们称之为“平安夜”，因为是和平之王驾临之夜。耶稣降来人间的使命，首先是天人之间的和好，使人回头改过，能接近天主；其次是促进人类彼此之间的和谐，度安和乐利的生活。希望借此敬礼帮助我们更了解子夜弥撒的意义。","prayerHeading":"祈祷文","lines":["领：主基督，你是至高天主之子，却甘愿屈尊就卑，下降人间，解救人类的苦难。","答：主基督，请快来，带给我们真正的幸福和平安。","领：主，你是智慧之源，通达一切，也能治理一切。","答：主基督，请快来，带给我们真正有益的知识，而能善为利用。","领：主，你是天国的钥匙，为人类开启天国之门，为囚犯打开监牢。","答：主基督，请快来，给我们带来真正的自由与平安。","领：主，你是东方升起的旭日，驱除人间黑暗，给我人带来温暖。","答：主基督，请快来，给世界带来真理之光，照亮人生应走之路。","领：主，你是“厄玛努尔”，甘愿与卑微的人为伴，同居共处。","答：主基督，请快来，给孤苦的人们带来所需要的慰藉。","领：主，你是和平的君王，是使万民合一与团结的角石。","答：主基督，请快来，给分裂的民族、破碎的家庭带来统一与和谐。","领：请大家祈祷：主耶稣基督，和平之王，我们的世界各地仍常有动乱纠纷，许多人身心都处于混乱、不安的生活中；现在、一如以往，都需要你的驾临，带给我们真正的平安和幸福。我们恳求你，在纪念和庆祝你诞生的大庆节时，再度降临我们每个人心中，以你缔造和平的教导，化解人心的仇恨，使人人能携手合作，共谋大众的和谐与幸福，使我们的世界真能享有永久的和平。你是和平的主宰，永生永王。","答：阿们！","众：天主经、圣母经、圣三光荣颂各一遍"]},{"label":"第九日 ","head":["圣诞节：默西亚——天主圣子"],"intro":"圣诞节是次于复活节的大庆节，在此节日，每位司铎可举行三台弥撒，教会也鼓励信友尽可能参与，使我们更深入地了解，诞生的默西亚，不仅是一位特殊人物，他更是天主的唯一圣子。今天除到教堂参与弥撒外，可在马棚前做默观祈祷。透过恭读圣经默想耶稣诞生的史实。相信每个圣堂内都有马棚的设置，马棚中除放置主要人物外，马棚旁最好也放置一支复活大蜡烛，象征耶稣是真光，来到世界上，照耀人间；也象征他的降生是他逾越奥迹的开始，他的一生将是走向他苦难、死亡与复活的旅程。","prayerHeading":"祈祷文：","lines":["领：基督是真光，来到世界上，像光芒四射的太阳，给人温暖，炙热冰冷的心肠，给人光亮，照耀人生的方向，我们要向基督欢唱，你是万民的救主，普世的君王。","答：基督今天为我们诞生了，他是我们的救主，我们的君王，我们要来朝拜他！","领：基督生活在昨天，基督生活在今天，基督生活到永远，放射亮光在人间，导引迷途的羊群，回归永生的羊栈。","答：基督今天为我们诞生了，他是我们的救主，我们的君王，我们要来朝拜他！","领：基督在我们旁边，基督在我们心田，基督在我们中间，点燃挚热的火焰，炙热冷酷的世界，散播天父的温暖。","答：基督今天为我们诞生了，他是我们的救主，我们的君王，我们要来朝拜他！","领：主基督，你取了人性的软弱，与人同甘共苦；求你做脆弱者的力量，受苦者的安慰。","答：主基督，我们赞美你、感谢你，请俯听我们的祈祷。","领：主基督，你生来就忍受贫穷，而待人温良；求你怜悯贫困，使获得丰衣足食，度安定的生活。","答：主基督，我们赞美你、感谢你，请俯听我们的祈祷。","领：主基督，永恒的圣言，你的诞生给世人带来了救恩的喜讯；求你常眷顾我们，使我们对永生常保持希望。","答：主基督，我们赞美你、感谢你，请俯听我们的祈祷。","领：主基督，和平的君王，你派遣了天使向人类传报平安；求你使我们的国家、社会、家庭安享太平。","答：主基督，我们赞美你、感谢你，请俯听我们的祈祷。","领：主基督，你降生成人，愿体验人类生命的短暂和坎坷的命运；求你恩赐我们安然度此短暂的生活后，也能进入你永恒的国度。","答：主基督，我们赞美你、感谢你，请俯听我们的祈祷。","领：请大家祈祷：主基督，你诞生成为一个弱小的婴儿，但我们相信你是全能的天主之子，永恒的君王，今天你已经不再是马棚中的婴儿，而是死而复活的享有光荣的主。求你俯听我们恳切的祈祷。你和圣父及圣神是唯一天主，永生永王。","答：阿们！","众：天主经、圣母经、圣三光荣颂各一遍"]}];
 const CN = ["第一日","第二日","第三日","第四日","第五日","第六日","第七日","第八日","第九日"];
-const NUM = "一二三四五六七八九";
 const BASIC = [
   ["天主经", "我们的天父，愿你的名受显扬；愿你的国来临；愿你的旨意奉行在人间，如同在天上。求你今天赏给我们日用的食粮；求你宽恕我们的罪过，如同我们宽恕别人一样；不要让我们陷于诱惑；但救我们免于凶恶。阿们。"],
   ["圣母经", "万福玛利亚，你充满圣宠，主与你同在。你在妇女中受赞颂，你的亲子耶稣同受赞颂。天主圣母玛利亚，求你现在和我们临终时，为我们罪人祈求天主。阿们。"],
@@ -657,7 +112,7 @@ const BASIC = [
 ];
 const VERSE_DONE = "基督今天为我们诞生了，他是我们的救主，我们的君王，我们要来朝拜他！";
 const VERSE_WAIT = "主基督，请快来，带给我们真正的幸福和平安。";
-const FONT = '"Songti SC","STSong","PMingLiU","Source Han Serif SC","Noto Serif CJK SC","SimSun","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei","WenQuanYi Micro Hei","Droid Sans Fallback",serif';
+const FONT = 'Novena,"Songti SC","STSong","PMingLiU","Source Han Serif SC","Noto Serif CJK SC","SimSun","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei","WenQuanYi Micro Hei","Droid Sans Fallback",serif';
 const SVGNS = "http://www.w3.org/2000/svg";
 
 const state = {
@@ -679,8 +134,10 @@ let storageOk = true;
 let cardToken = 0;
 
 const yearLine = document.getElementById("yearLine");
-const fontStd = document.getElementById("fontStd");
-const fontLg = document.getElementById("fontLg");
+const fontButtons = [document.getElementById("fontToggle"), document.getElementById("readFont")];
+const dock = document.querySelector(".dock");
+const schedule = document.querySelector(".schedule");
+const begin = document.getElementById("begin");
 const modeStandard = document.getElementById("modeStandard");
 const modeEve = document.getElementById("modeEve");
 const banner = document.getElementById("banner");
@@ -775,51 +232,47 @@ function applyTheme() {
   const xmas = state.day === 9;
   document.body.classList.toggle("christmas", xmas);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", xmas ? "#3A1218" : "#1E162B");
-  document.documentElement.style.background = xmas ? "#3A1218" : "#1E162B";
+  if (meta) meta.setAttribute("content", xmas ? "#23151b" : "#091222");
+  document.documentElement.style.background = xmas ? "#23151b" : "#091222";
 }
 function updateSegment() {
   const std = state.mode === "standard";
-  modeStandard.setAttribute("aria-checked", std ? "true" : "false");
-  modeEve.setAttribute("aria-checked", std ? "false" : "true");
+  modeStandard.setAttribute("aria-pressed", std);
+  modeEve.setAttribute("aria-pressed", !std);
+  document.getElementById("modeName").textContent = std ? "标准模式" : "平安夜模式";
+  document.getElementById("range").textContent = std ? "12月17日 – 25日" : "12月16日 – 24日";
+  schedule.open = false;
 }
 function updateFont() {
   document.documentElement.classList.toggle("large", state.large);
-  fontStd.setAttribute("aria-checked", state.large ? "false" : "true");
-  fontLg.setAttribute("aria-checked", state.large ? "true" : "false");
+  fontButtons.forEach(btn => btn.setAttribute("aria-pressed", state.large));
 }
 function updateBanner() {
   if (state.inRange) {
-    banner.hidden = true;
-    banner.textContent = "";
-    return;
+    banner.textContent = "今日 · " + CN[state.todayDay - 1];
+  } else {
+    const which = state.targetYear === state.now.getFullYear() ? "" : "明年";
+    banner.textContent = "距" + which + "敬礼开始还有 " + state.countdown + " 天";
   }
-  const which = state.targetYear === state.now.getFullYear() ? "今年" : "明年";
-  banner.hidden = false;
-  banner.textContent = "距离" + which + "九日敬礼开始还有 " + state.countdown + " 天。今日不在敬礼日期内，现预览第一日，仍可点选任意一日。";
 }
 function updateHint() {
   const hint = document.getElementById("candleHint");
   const n = state.lit.filter(Boolean).length;
-  if (!storageOk) {
-    hint.textContent = "本机无法保存进度，关闭页面后记录会消失。";
-    return;
-  }
-  if (n === 9) hint.textContent = "九烛已明";
-  else if (n === 0) hint.textContent = "点选烛火，阅读该日";
-  else hint.textContent = "已点亮 " + n + " / 9";
+  hint.textContent = n === 9 ? "九烛已明" : "已点亮 " + n + " / 9";
+  if (!storageOk) hint.textContent = "进度未保存";
 }
 function updateLightButton() {
   const on = state.lit[state.day - 1];
-  lightBtn.textContent = on ? "此日蜡烛已点亮" : "点亮今日蜡烛 / 完成今日祈祷";
-  lightBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  lightBtn.textContent = on ? "已点亮" : "点亮蜡烛";
+  lightBtn.setAttribute("aria-pressed", on);
   lightBtn.disabled = on;
   undoBtn.hidden = !on;
 }
 function updateNextButton() {
-  const last = focusIndex >= 0 && focusIndex >= passages.length - 1;
-  nextBtn.textContent = last ? "已是最后一段" : "下一段";
+  const last = focusIndex === passages.length - 1;
+  nextBtn.textContent = last ? "最后一段" : "下一段";
   nextBtn.disabled = last;
+  if (focusIndex >= 0) nextBtn.textContent += "  " + (focusIndex+1) + "/" + passages.length;
 }
 function updateCompleteNote() {
   const note = document.getElementById("completeNote");
@@ -833,18 +286,12 @@ function svgEl(name, attrs) {
   return node;
 }
 function makeCandleGraphic(index) {
-  const svg = svgEl("svg", { viewBox: "0 0 40 72", "aria-hidden": "true" });
-  const flame = svgEl("g", { class: "flame" });
-  flame.style.animationDelay = (index * 0.17) + "s";
-  flame.appendChild(svgEl("ellipse", { class: "glow", cx: "20", cy: "16", rx: "8", ry: "10" }));
-  flame.appendChild(svgEl("path", { class: "flame-outer", d: "M20 3c1.6 5 6.2 8.2 6.2 13.2a6.2 6.2 0 0 1-12.4 0C13.8 11.2 18.4 8 20 3z" }));
-  flame.appendChild(svgEl("path", { class: "flame-inner", d: "M20 10c.8 2.6 2.6 4.2 2.6 6.6a2.6 2.6 0 0 1-5.2 0c0-2.4 1.8-4 2.6-6.6z" }));
-  svg.appendChild(flame);
-  svg.appendChild(svgEl("line", { class: "wick", x1: "20", y1: "24", x2: "20", y2: "30" }));
-  svg.appendChild(svgEl("rect", { class: "wax", x: "13", y: "30", width: "14", height: "30", rx: "2" }));
-  svg.appendChild(svgEl("ellipse", { class: "wax-top", cx: "20", cy: "30", rx: "7", ry: "2.2" }));
-  svg.appendChild(svgEl("path", { class: "dish", d: "M8 60h24c.8 2.4-1.6 5-12 5S7.2 62.4 8 60z" }));
-  return svg;
+  const holder = document.createElement("span");
+  holder.className = "holder";
+  holder.setAttribute("aria-hidden", "true");
+  holder.style.setProperty("--delay", -index * 0.37 + "s");
+  holder.innerHTML = '<i class="flame"></i><i class="wick"></i><i class="wax"><i></i></i><i class="dish"></i>';
+  return holder;
 }
 function renderCandles() {
   const wrap = document.getElementById("candles");
@@ -866,10 +313,11 @@ function renderCandles() {
     btn.appendChild(makeCandleGraphic(i));
     const num = document.createElement("span");
     num.className = "c-num";
-    num.textContent = NUM.charAt(i);
+    num.textContent = CN[i];
+    num.dataset.day = CN[i].charAt(1);
     const date = document.createElement("span");
     date.className = "c-date";
-    date.textContent = String((state.mode === "eve" ? 16 : 17) + i);
+    date.textContent = "12." + String((state.mode === "eve" ? 16 : 17) + i);
     btn.appendChild(num);
     btn.appendChild(date);
     btn.addEventListener("click", function () { selectDay(i + 1, { scroll: true }); });
@@ -933,6 +381,16 @@ function addBlock(parent, className, text, opts) {
   parent.appendChild(el);
   return el;
 }
+function dayButton(step, title) {
+  const btn = document.createElement("button");
+  btn.ariaLabel = title;
+  btn.title = title;
+  btn.textContent = step < 0 ? "←" : "→";
+  const n = state.day + step;
+  btn.disabled = n < 1 || n > 9;
+  btn.addEventListener("click", () => selectDay(n, {scroll:true}));
+  return btn;
+}
 function renderReading() {
   focusIndex = -1;
   passages = [];
@@ -954,7 +412,9 @@ function renderReading() {
   const when = document.createElement("span");
   when.className = "when";
   when.textContent = gregorianLabel(state.day - 1, state.mode);
-  kicker.append(label, when);
+  const prev = dayButton(-1, "上一日");
+  const next = dayButton(1, "下一日");
+  kicker.append(prev, label, when, next);
   reading.appendChild(kicker);
 
   addBlock(reading, "title", day.head[0], { passage: true });
@@ -1023,6 +483,7 @@ function renderReading() {
   gen.textContent = "生成今年纪念卡";
   gen.addEventListener("click", openCard);
   reading.appendChild(gen);
+  begin.querySelector("span").textContent = state.inRange ? "今日祈祷" : "开始祈祷";
   updateNextButton();
 }
 
@@ -1040,6 +501,7 @@ function setFocus(index) {
   const el = passages[index];
   el.classList.add("is-current");
   el.setAttribute("aria-pressed", "true");
+  el.focus({preventScroll:true});
   scrollPassage(el);
   updateNextButton();
 }
@@ -1054,6 +516,7 @@ function selectDay(n, opts) {
   renderReading();
   updateLightButton();
   if (opts && opts.scroll) {
+    reading.focus({preventScroll:true});
     reading.scrollIntoView({ behavior: prefersReduce() ? "auto" : "smooth", block: "start" });
   }
 }
@@ -1068,7 +531,7 @@ function setMode(mode) {
   updateSegment();
   updateBanner();
   selectDay(matched.day, { scroll: false });
-  window.scrollTo({ top: 0, behavior: prefersReduce() ? "auto" : "smooth" });
+  schedule.querySelector("summary").focus({preventScroll:true});
 }
 function lightCurrent() {
   const i = state.day - 1;
@@ -1213,7 +676,7 @@ function drawMiniCandle(ctx, x, y, lit, gold) {
 function drawCard() {
   const complete = state.lit.every(Boolean);
   const festive = complete || state.day === 9;
-  const gold = festive ? "#F0D48A" : "#D4AF37";
+  const gold = festive ? "#F0D48A" : "#EAC990";
   const ivory = festive ? "#FFF8EE" : "#F5F0E6";
   const w = 1080;
   const verse = complete ? VERSE_DONE : VERSE_WAIT;
@@ -1222,9 +685,11 @@ function drawCard() {
   const lines = wrapLines(measure, verse, w - 240);
   const progressBlock = complete ? 0 : 52;
   const panelH = lines.length * 64 + 72;
-  const crossY = 108;
-  const titleY = 188;
-  const candleY = 248 + progressBlock;
+  const painting = document.getElementById("painting");
+  const illustrated = location.protocol !== "file:" && painting.naturalWidth > 0;
+  const crossY = illustrated ? 654 : 108;
+  const titleY = crossY + 80;
+  const candleY = titleY + 60 + progressBlock;
   const ornamentY = candleY + 122;
   const panelY = ornamentY + 34;
   const footerY = panelY + panelH + 62;
@@ -1240,12 +705,24 @@ function drawCard() {
     bg.addColorStop(0.48, "#3E141C");
     bg.addColorStop(1, "#240E14");
   } else {
-    bg.addColorStop(0, "#3A2A52");
-    bg.addColorStop(0.5, "#1E162B");
-    bg.addColorStop(1, "#120E18");
+    bg.addColorStop(0, "#142849");
+    bg.addColorStop(0.5, "#091222");
+    bg.addColorStop(1, "#081222");
   }
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
+  if (illustrated) {
+    const width = painting.naturalWidth, height = painting.naturalHeight;
+    ctx.drawImage(painting, width-height*1.5, 0, height*1.5, height, 0, 0, w, 720);
+    const shade = ctx.createLinearGradient(0, 495, 0, 720);
+    const blend = festive ? "#3E141C" : "#091222";
+    shade.addColorStop(0, blend+"00");
+    shade.addColorStop(1, blend);
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, 495, w, 225);
+    ctx.fillStyle = blend;
+    ctx.fillRect(0, 720, w, h-720);
+  }
   const glow = ctx.createRadialGradient(w / 2, 260, 20, w / 2, 280, 520);
   glow.addColorStop(0, festive ? "rgba(240, 208, 140, 0.22)" : "rgba(212, 175, 55, 0.16)");
   glow.addColorStop(1, "rgba(212, 175, 55, 0)");
@@ -1318,7 +795,9 @@ function drawCard() {
   ctx.font = "400 24px " + FONT;
   ctx.fillText("主基督，请快来", w / 2, subY);
 }
+let returnFocus;
 function openCard() {
+  returnFocus = document.activeElement;
   const token = ++cardToken;
   drawCard();
   const show = function (src, blob) {
@@ -1327,6 +806,8 @@ function openCard() {
     cardImg.src = src;
     cardImg.alt = yearPhrase();
     sheetTitle.textContent = yearPhrase();
+    document.querySelector(".app").inert = true;
+    dock.inert = true;
     overlay.hidden = false;
     document.body.classList.add("modal-open");
     saveBtn.focus();
@@ -1348,6 +829,9 @@ function openCard() {
 }
 function closeCard() {
   overlay.hidden = true;
+  document.querySelector(".app").inert = false;
+  dock.inert = false;
+  returnFocus?.focus({preventScroll:true});
   document.body.classList.remove("modal-open");
 }
 function downloadCard() {
@@ -1377,6 +861,63 @@ async function shareCard() {
   }
 }
 
+// A slow, user-initiated arrangement of Silent Night, played locally.
+function setupMusic() {
+  const btn = document.getElementById("music");
+  const AudioEngine = window.AudioContext || window.webkitAudioContext;
+  if (!AudioEngine) { btn.hidden = true; return; }
+  const motif = [[67,3],[69,1],[67,2],[64,6]];
+  const melody = [...motif,...motif,[74,4],[74,2],[71,6],[72,4],[72,2],[67,6],
+    ...Array(2).fill([[69,4],[69,2],[72,3],[71,1],[69,2],[67,3],[69,1],[67,2],[64,6]]).flat(),
+    [74,4],[74,2],[77,3],[74,1],[71,2],[72,6],[76,6],[72,2],[67,2],[64,2],[67,3],[65,1],[62,2],[60,10]];
+  const roots = [48,48,48,48,43,43,48,48,41,41,48,48,41,41,48,48,43,43,48,48,48,43,48];
+  let audio, timer, start, index, beats;
+  function bell(note, time, length, volume) {
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    osc.frequency.value = 440 * 2 ** ((note - 69) / 12);
+    gain.gain.setValueAtTime(0,time);
+    gain.gain.linearRampToValueAtTime(volume,time+.08);
+    gain.gain.exponentialRampToValueAtTime(.0001,time+length);
+    osc.connect(gain).connect(audio.destination);
+    osc.start(time);
+    osc.stop(time+length);
+  }
+  function play() {
+    while (start < audio.currentTime + 1) {
+      const [note, duration] = melody[index];
+      if (beats % 6 === 0) {
+        const bass = roots[beats / 6];
+        bell(bass,start,4,.055);
+        bell(bass+7,start+.42,3,.027);
+      }
+      bell(note,start,1.8 + duration * .32,.087);
+      bell(note+12,start,1.6,.013);
+      index = (index+1)%melody.length;
+      start += duration * .34;
+      beats = index ? beats + duration : 0;
+    }
+  }
+  function stop() {
+    clearInterval(timer);
+    audio?.close();
+    audio = null;
+    btn.setAttribute("aria-pressed", "false");
+    btn.setAttribute("aria-label", "播放圣乐《平安夜》");
+  }
+  btn.addEventListener("click", () => {
+    if (audio) return stop();
+    audio = new AudioEngine();
+    audio.resume().catch(stop);
+    index = beats = 0;
+    start = audio.currentTime + .06;
+    play();
+    timer = setInterval(play, 400);
+    btn.setAttribute("aria-pressed", "true");
+    btn.setAttribute("aria-label", "停止圣乐");
+  });
+  window.addEventListener("pagehide", stop);
+}
 function boot() {
   state.now = new Date();
   state.mode = loadMode();
@@ -1399,15 +940,35 @@ function boot() {
   updateHint();
   if (navigator.share) shareBtn.hidden = false;
 
-  fontStd.addEventListener("click", function () {
-    state.large = false;
-    try { localStorage.setItem("christmas_novena_font", "standard"); } catch (e) {}
+  fontButtons.forEach(btn => btn.addEventListener("click", () => {
+    state.large = !state.large;
+    try { localStorage.setItem("christmas_novena_font", state.large ? "large" : "standard"); } catch (e) {}
     updateFont();
+    if (focusIndex >= 0 && btn.id === "readFont") scrollPassage(passages[focusIndex]);
+  }));
+  begin.addEventListener("click", () => selectDay(state.todayDay || state.day, {scroll:true}));
+  document.getElementById("back").addEventListener("click", () => {
+    document.querySelector(".candle.is-current").focus({preventScroll:true});
+    document.querySelector(".candelabrum").scrollIntoView({behavior:prefersReduce() ? "auto" : "smooth"});
   });
-  fontLg.addEventListener("click", function () {
-    state.large = true;
-    try { localStorage.setItem("christmas_novena_font", "large"); } catch (e) {}
-    updateFont();
+  function syncDock() {
+    dock.hidden = reading.getBoundingClientRect().top > Math.min(220, window.innerHeight * .4);
+  }
+  window.addEventListener("scroll", syncDock, {passive:true});
+  window.addEventListener("resize", syncDock);
+  syncDock();
+  document.addEventListener("click", e => {
+    if (!schedule.contains(e.target)) schedule.open = false;
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && schedule.open) {
+      schedule.open = false;
+      schedule.querySelector("summary").focus();
+    }
+  });
+  setupMusic();
+  schedule.addEventListener("toggle", () => {
+    if (schedule.open) schedule.scrollIntoView({block:"nearest", behavior:prefersReduce() ? "auto" : "smooth"});
   });
   modeStandard.addEventListener("click", function () { setMode("standard"); });
   modeEve.addEventListener("click", function () { setMode("eve"); });
@@ -1416,7 +977,9 @@ function boot() {
   undoBtn.addEventListener("click", undoCurrent);
   document.getElementById("cardBtnTop").addEventListener("click", openCard);
   saveBtn.addEventListener("click", downloadCard);
-  shareBtn.addEventListener("click", function () { shareCard(); });
+  shareBtn.addEventListener("click", async function () {
+    if (!(await shareCard())) downloadCard();
+  });
   closeBtn.addEventListener("click", closeCard);
   cardImg.addEventListener("click", async function () {
     const shared = await shareCard();

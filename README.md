@@ -1,12 +1,16 @@
 # 圣诞九日敬礼
 
-手机上诵念的圣诞九日敬礼。页面、样式和脚本都在根目录的 `index.html` 里，不需要构建，也不依赖外部字体或图片。
+[打开祈祷页](https://yanlvlab.github.io/christmas-novena/)
 
-## 用 GitHub Pages 发布
+网站按访客设备的本地日期选择当日祈祷。标准模式为 12 月 17 日至 25 日，平安夜模式为 12 月 16 日至 24 日。其他日期可预览任意一日。选择蜡烛即可进入经文，点击段落或「下一段」可逐段诵读。完成后可点亮蜡烛，生成纪念卡。
 
-1. 打开本仓库的 **Settings → Pages**。
-2. 在 **Build and deployment** 里，Source 选择 **Deploy from a branch**。
-3. Branch 选择 `main`，文件夹选择 `/ (root)`，然后保存。
-4. 发布完成后，站点地址为 <https://yanlvlab.github.io/christmas-novena/>。
+进度、字号与模式保存在浏览器本地。两种日期模式沿用相同的年度进度，例如 `christmas_novena_2026`。背景音乐默认关闭，点击音符可播放或停止本地合成的《平安夜》。
 
-日期按访客设备上的本地公历计算。每年十二月按所选模式重新对应九日；祈祷进度保存在本机，并以年份分开，例如 `christmas_novena_2026`。
+## 运行与发布
+
+纯静态站点，无需构建。可在仓库根目录运行 `python -m http.server 8000 --bind 127.0.0.1`，访问 <http://127.0.0.1:8000/>。直接打开本地 HTML 时，纪念卡使用不带插画的版本。
+
+GitHub Pages 从 `main` 分支根目录发布。部署时请保留 `index.html`、`novena.css`、`assets/` 和 `.nojekyll`。
+
+- `assets/nativity.webp` 为本项目生成的圣诞夜插画。
+- `assets/serif.woff2` 为 Noto Serif SC 的网页子集，授权见 [OFL.txt](assets/OFL.txt)。新增文字缺少字形时，浏览器会使用系统字体。
