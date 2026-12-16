@@ -1,6 +1,6 @@
 @font-face {
   font-family: Novena;
-  src: url(assets/serif.woff2) format("woff2");
+  src: url(assets/novena.woff2) format("woff2");
   font-weight: 400 700;
   font-display: swap;
 }
@@ -306,4 +306,80 @@ summary svg { color:var(--gold); width:18px }
 }
 @media(prefers-reduced-motion:reduce) {
   *, *::before, *::after { animation:none!important; transition:none!important }
+}
+
+.languages {
+  display:flex; align-items:center; gap:6px; min-height:40px; padding:0 3px;
+  position:relative; color:var(--ivory); font-size:16px;
+}
+.languages::after {
+  content:""; width:6px; height:6px; border:solid var(--gold); border-width:0 1px 1px 0;
+  transform:translateY(-2px) rotate(45deg);
+}
+.languages:focus-within { outline:1px solid var(--gold); outline-offset:3px }
+#shortLang { display:inline; font-family:var(--serif) }
+#language { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px }
+:lang(zh-Hant):root { --serif:Novena,"Songti TC","Noto Serif TC","Noto Serif CJK TC",PMingLiU,serif }
+:lang(en):root { --serif:Georgia,"Times New Roman",serif }
+html:lang(en) .brand, html:lang(en) .reading, html:lang(en) .c-num, html:lang(en) .btn,
+html:lang(en) .kicker, html:lang(en) h2, html:lang(en) #begin { letter-spacing:normal }
+html:lang(en) h1 { font:normal min(5vw,86px)/1.15 var(--serif); letter-spacing:-.045em; margin:.4em 0 }
+html:lang(en) .verse { max-width:38vw; line-height:1.5; letter-spacing:.02em }
+html:lang(en) .reading { line-height:1.72 }
+html:lang(en) .who { min-width:2em; text-align:right }
+html:lang(en) .title { line-height:1.24 }
+html:lang(en) .eyebrow { letter-spacing:.21em }
+html:lang(en) #banner { letter-spacing:normal }
+@media(max-width:740px) {
+  .brand span { display:none }
+  nav { gap:clamp(8px,3.4vw,16px) }
+  #shortLang { font-size:14px }
+  html:lang(en) h1 { font-size:min(11vw,64px); margin:.3em 0 }
+  html:lang(en) .verse { max-width:29em; margin:auto; padding:0 2em; font-size:16px }
+  html:lang(en) .eyebrow { font-size:10px; letter-spacing:.15em }
+  html:lang(en) .btn { padding-inline:10px }
+  html:lang(en) .kicker { font-size:14px }
+}
+@media(max-width:380px) {
+  nav { gap:7px }
+  #cardBtnTop { padding:0 9px }
+  #cardBtnTop svg { display:none }
+  html:lang(en) .btn { padding-inline:7px }
+  html:lang(en) .actions { gap:10px }
+  html:lang(en) #begin { padding:0 12px }
+  html:lang(en) .kicker { font-size:13px }
+}
+#ignition {
+  position:fixed; inset:0; z-index:6; pointer-events:none; display:flex;
+  flex-direction:column; justify-content:center; align-items:center; gap:20px;
+  background:radial-gradient(ellipse closest-side,#251a13f7,#070e1ef7 57%,#04091794);
+  backdrop-filter:blur(3px);
+  animation:blessing 2.1s ease both;
+}
+#ignition .holder { font-size:clamp(86px,14vmin,155px); filter:drop-shadow(0 12px 18px #0009) }
+#ignition .flame { animation:kindle .85s ease-out both, flicker 1.6s ease-in-out .85s infinite }
+#ignition .wax { animation:warm .9s ease both }
+#ignition .holder::before {
+  content:""; position:absolute; width:4.6em; height:4.6em;
+  left:-1.8em; top:-2em; border-radius:50%;
+  background:radial-gradient(#ffea9c9c, #f39a3544 24%,transparent 70%);
+  animation:halo 1.55s ease-out both;
+}
+#ignition strong {
+  font:600 21px var(--serif); color:var(--ivory); text-shadow:0 2px 8px #000;
+  animation:reveal .55s .38s both;
+}
+@keyframes blessing { 0%,100% {opacity:0} 12%,78% {opacity:1} }
+@keyframes warm { from { filter:brightness(.58) } to { filter:brightness(1.25) sepia(.25) } }
+@keyframes kindle {
+  0%,15% { transform:scale(0); opacity:0 }
+  28% { transform:scale(.4,.23); opacity:1 }
+  55% { transform:scale(1.2,1.36) rotate(-6deg) }
+  74% { transform:scale(.93,.86) rotate(5deg) }
+  100% { transform:scale(1) }
+}
+@keyframes halo {
+  0%,12% { opacity:0; transform:scale(.06) }
+  42% { opacity:1; transform:scale(1.12) }
+  100% { opacity:.73; transform:scale(.88) }
 }
